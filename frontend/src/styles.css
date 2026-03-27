@@ -1,0 +1,24 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'IBM Plex Sans', sans-serif;
+  background: #f0f2f5;
+  color: #1a2744;
+}
+
+code, pre {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+:root {
+  --navy: #1a2744;
+  --navy-deep: #0f1a30;
+  --gold: #f5c518;
+  --gold-light: #ffd54f;
+  --bg: #f0f2f5;
+  --card-bg: #ffffff;
+  --border: #dde1e8;
+  --success: #38a169;
+  --error: #e53e3e;
+  --text-muted: #6b7280;
+}

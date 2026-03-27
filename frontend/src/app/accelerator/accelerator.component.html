@@ -1,0 +1,95 @@
+<div class="accelerator">
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span class="status-dot" [class.online]="backendStatus === 'connected'" [class.offline]="backendStatus === 'offline'"></span>
+    <span>Backend: {{ backendStatus }}</span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button [class.active]="activeTab === 'input'" (click)="activeTab = 'input'">1. API Input</button>
+    <button [class.active]="activeTab === 'result'" (click)="activeTab = 'result'" [disabled]="!generatedComponents">2. Generated Output</button>
+  </div>
+
+  <!-- INPUT TAB -->
+  <div *ngIf="activeTab === 'input'" class="tab-content">
+    <div class="card">
+      <div class="card-header">
+        <h3>Paste API JSON Response</h3>
+        <button class="btn-secondary" (click)="loadSample()">Load Sample</button>
+      </div>
+
+      <div class="form-group">
+        <label>Component Name</label>
+        <input type="text" [(ngModel)]="componentName" placeholder="e.g. accountDetails" />
+      </div>
+
+      <div class="form-group">
+        <label>JSON Data</label>
+        <textarea [(ngModel)]="jsonInput" rows="14" placeholder="Paste your API JSON response here..."></textarea>
+      </div>
+
+      <div *ngIf="error" class="error-msg">{{ error }}</div>
+
+      <button class="btn-primary" (click)="parseAndGenerate()" [disabled]="loading">
+        {{ loading ? 'Generating...' : '⚡ Generate OBDX Components' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- RESULT TAB -->
+  <div *ngIf="activeTab === 'result' && generatedComponents" class="tab-content">
+    <!-- Field Mappings -->
+    <div class="card">
+      <h3>📋 Field Mappings ({{ fieldMappings.length }} fields detected)</h3>
+      <table class="mapping-table">
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>UI Component</th>
+            <th>Label</th>
+            <th>Required</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let f of fieldMappings">
+            <td><code>{{ f.fieldName }}</code></td>
+            <td><span class="type-badge">{{ f.fieldType }}</span></td>
+            <td><span class="component-badge">{{ f.uiComponent }}</span></td>
+            <td>{{ f.label }}</td>
+            <td><span [class]="f.required ? 'req-yes' : 'req-no'">{{ f.required ? 'Yes' : 'No' }}</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Code Output -->
+    <div class="card">
+      <div class="preview-tabs">
+        <button [class.active]="previewTab === 'form'" (click)="previewTab = 'form'">Form HTML</button>
+        <button [class.active]="previewTab === 'formTs'" (click)="previewTab = 'formTs'">Form TS</button>
+        <button [class.active]="previewTab === 'table'" (click)="previewTab = 'table'">Table HTML</button>
+        <button [class.active]="previewTab === 'tableTs'" (click)="previewTab = 'tableTs'">Table TS</button>
+        <button [class.active]="previewTab === 'css'" (click)="previewTab = 'css'">CSS</button>
+      </div>
+
+      <div class="code-container">
+        <button class="copy-btn"
+          (click)="copyCode(
+            previewTab === 'form' ? generatedComponents.form.htmlTemplate :
+            previewTab === 'formTs' ? generatedComponents.form.typescriptCode :
+            previewTab === 'table' ? generatedComponents.table.htmlTemplate :
+            previewTab === 'tableTs' ? generatedComponents.table.typescriptCode :
+            generatedComponents.form.cssCode
+          )">📋 Copy</button>
+
+        <pre *ngIf="previewTab === 'form'"><code>{{ generatedComponents.form.htmlTemplate }}</code></pre>
+        <pre *ngIf="previewTab === 'formTs'"><code>{{ generatedComponents.form.typescriptCode }}</code></pre>
+        <pre *ngIf="previewTab === 'table'"><code>{{ generatedComponents.table.htmlTemplate }}</code></pre>
+        <pre *ngIf="previewTab === 'tableTs'"><code>{{ generatedComponents.table.typescriptCode }}</code></pre>
+        <pre *ngIf="previewTab === 'css'"><code>{{ generatedComponents.form.cssCode }}</code></pre>
+      </div>
+    </div>
+  </div>
+</div>
